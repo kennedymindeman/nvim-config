@@ -1075,6 +1075,20 @@ do
   --
   --  See `:help nvim-treesitter-intro`
 
+  -- Extensionless uv scripts (`#!/usr/bin/env -S uv run --script`) are Python.
+  -- Stock shebang detection sees `uv` and falls back to `conf`, which has no parser.
+  vim.filetype.add {
+    pattern = {
+      ['.*'] = {
+        function(_, buf)
+          local first = vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] or ''
+          if first:match '^#!.*%f[%w]uv run' then return 'python' end
+        end,
+        { priority = math.huge },
+      },
+    },
+  }
+
   -- NOTE: You can also specify a branch or a specific commit
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
